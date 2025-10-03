@@ -1,0 +1,259 @@
+{
+  "webName": "Insurance Fraud Ring - Operation Phoenix",
+  "nodes": [
+    {
+      "name": "John Smith",
+      "type": "key_person",
+      "x": 400,
+      "y": 300,
+      "info": "Primary organizer of fraud ring",
+      "color": "#28a745",
+      "size": 4
+    },
+    {
+      "name": "Sarah Johnson",
+      "type": "person",
+      "x": 600,
+      "y": 200,
+      "info": "Recruited claimants and staged accidents",
+      "color": "#28a745",
+      "size": 3
+    },
+    {
+      "name": "Mike Chen",
+      "type": "person",
+      "x": 600,
+      "y": 400,
+      "info": "Provided fake medical reports",
+      "color": "#28a745",
+      "size": 3
+    },
+    {
+      "name": "555-0123",
+      "type": "telephone",
+      "x": 250,
+      "y": 300,
+      "info": "Burner phone used for coordination",
+      "color": "red",
+      "size": 3
+    },
+    {
+      "name": "ABC Insurance Co",
+      "type": "company",
+      "x": 800,
+      "y": 300,
+      "info": "Target insurance company",
+      "color": "#17a2b8",
+      "size": 3
+    },
+    {
+      "name": "Claim-2024-001",
+      "type": "claim",
+      "x": 950,
+      "y": 200,
+      "info": "Fraudulent whiplash claim - £15,000",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "Claim-2024-002",
+      "type": "claim",
+      "x": 950,
+      "y": 300,
+      "info": "Staged rear-end collision - £22,000",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "Claim-2024-003",
+      "type": "claim",
+      "x": 950,
+      "y": 400,
+      "info": "False injury claim - £18,000",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "BX64 ABC",
+      "type": "car",
+      "x": 400,
+      "y": 150,
+      "info": "Mercedes used in staged accidents",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "LK15 XYZ",
+      "type": "van",
+      "x": 600,
+      "y": 500,
+      "info": "Van used to stage collision",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "123 Fake St, London",
+      "type": "address",
+      "x": 200,
+      "y": 450,
+      "info": "Registered address for multiple claimants",
+      "color": "#6f42c1",
+      "size": 3
+    },
+    {
+      "name": "jsmith@fakemail.com",
+      "type": "email",
+      "x": 250,
+      "y": 180,
+      "info": "Email used for communications",
+      "color": "#000000",
+      "size": 3
+    },
+    {
+      "name": "Accident Location A",
+      "type": "location",
+      "x": 400,
+      "y": 550,
+      "info": "Junction of High St & Park Ave - Claims 1 & 2",
+      "color": "#ffc107",
+      "size": 3
+    },
+    {
+      "name": "Dr. Fraud Clinic",
+      "type": "company",
+      "x": 800,
+      "y": 450,
+      "info": "Suspicious medical clinic providing false reports",
+      "color": "#17a2b8",
+      "size": 3
+    }
+  ],
+  "links": [
+    {
+      "source": "John Smith",
+      "target": "Sarah Johnson",
+      "name": "Recruited",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "John Smith",
+      "target": "Mike Chen",
+      "name": "Business Partner",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "John Smith",
+      "target": "555-0123",
+      "name": "Used phone",
+      "linkColor": "#666",
+      "linkStyle": "dashed"
+    },
+    {
+      "source": "John Smith",
+      "target": "jsmith@fakemail.com",
+      "name": "Email account",
+      "linkColor": "#666",
+      "linkStyle": "dashed"
+    },
+    {
+      "source": "John Smith",
+      "target": "BX64 ABC",
+      "name": "Owns",
+      "linkColor": "#2196F3",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "John Smith",
+      "target": "123 Fake St, London",
+      "name": "Lives at",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Sarah Johnson",
+      "target": "LK15 XYZ",
+      "name": "Driver",
+      "linkColor": "#2196F3",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Sarah Johnson",
+      "target": "123 Fake St, London",
+      "name": "Listed address",
+      "linkColor": "#666",
+      "linkStyle": "dotted"
+    },
+    {
+      "source": "Sarah Johnson",
+      "target": "Claim-2024-001",
+      "name": "Filed claim",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Mike Chen",
+      "target": "Dr. Fraud Clinic",
+      "name": "Works at",
+      "linkColor": "#4CAF50",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Mike Chen",
+      "target": "Claim-2024-002",
+      "name": "Provided medical report",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Mike Chen",
+      "target": "Claim-2024-003",
+      "name": "Provided medical report",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Claim-2024-001",
+      "target": "ABC Insurance Co",
+      "name": "Submitted to",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Claim-2024-002",
+      "target": "ABC Insurance Co",
+      "name": "Submitted to",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Claim-2024-003",
+      "target": "ABC Insurance Co",
+      "name": "Submitted to",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "BX64 ABC",
+      "target": "Accident Location A",
+      "name": "Involved in incident",
+      "linkColor": "#FF6B35",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "LK15 XYZ",
+      "target": "Accident Location A",
+      "name": "Involved in incident",
+      "linkColor": "#FF6B35",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Dr. Fraud Clinic",
+      "target": "Claim-2024-001",
+      "name": "Medical evidence",
+      "linkColor": "#F44336",
+      "linkStyle": "dashed"
+    }
+  ]
+}

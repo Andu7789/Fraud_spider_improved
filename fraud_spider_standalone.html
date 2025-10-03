@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Fraud Spider</title>
+
+    <!-- External CSS -->
+    <!-- <link rel="stylesheet" href="css/CasualtyStyleSheet.css?2025_08_15" type="text/css" /> -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- jQuery - Required by fraud_spider.js -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+   body {
+    background-color: #f4f4f4;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* Main layout container */
+.main-layout {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+}
+
+/* Left sidebar for palette */
+.left-sidebar {
+    width: 120px; /* Width of widest palette item + padding */
+    background-color: #f8f9fa;
+    border-right: 2px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 8px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* Right sidebar for future buttons */
+.right-sidebar {
+    width: 120px; /* Same width as left sidebar */
+    background-color: #f8f9fa;
+    border-left: 2px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 8px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* Center content area */
+.center-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* Allows shrinking */
+}
+
+/* Menu bar stays at top */
+.menu-bar {
+    display: flex;
+    justify-content: center;
+    padding: 10px 20px 0 20px;
+    margin-top: 50px;
+    gap: 30px;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    background-color: #f4f4f4;
+}
+
+/* Controls section */
+#controls {
+    padding: 5px 20px 0 20px;
+    box-sizing: border-box;
+    background-color: #f4f4f4;
+}
+
+/* Mode banner */
+#mode-banner {
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* Network container fills remaining space */
+#network-container {
+    flex: 1;
+    border: 2px solid #ccc;
+    background-color: #fff;
+    box-sizing: border-box;
+}
+
+/* Palette nodes in left sidebar */
+.palette-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 2px;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: grab;
+    transition: all 0.2s ease;
+    user-select: none;
+    width: 90%;
+    box-sizing: border-box;
+    min-height: 50px;
+}
+
+.palette-node:hover {
+    background-color: #e9ecef;
+    border-color: #007bff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+}
+
+.palette-node:active {
+    cursor: grabbing;
+    transform: translateY(-1px);
+}
+
+.palette-node-icon {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.palette-node-icon img {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50%;
+}
+
+.palette-node-label {
+    font-size: 9px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    line-height: 1.1;
+    word-wrap: break-word;
+}
+
+/* Special palette icon variants */
+.palette-node[data-node-type="borderBox"] .palette-node-icon {
+    border: 2px solid #000000;
+    background: transparent;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+}
+
+.palette-node[data-node-type="entity"] .palette-node-icon {
+    background-color: #FF6B35;
+    border-radius: 4px;
+}
+
+.palette-node[data-node-type="connector"] .palette-node-icon {
+    background-color: #007bff;
+}
+
+/* Hide palette initially */
+#node-palette {
+    display: none;
+}
+
+#node-palette.active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Dropdown styles */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 220px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    z-index: 100;
+    border-radius: 4px;
+    padding: 4px 0;
+}
+
+.dropdown-content button {
+    background-color: #f9f9f9;
+    color: #333;
+    border: none;
+    padding: 10px 12px;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.dropdown-content button:hover {
+    background-color: #ddd;
+}
+
+/* Mode banner styles */
+.mode-banner {
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+.design-mode {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.view-mode {
+    background-color: #198754;
+    color: #ffffff;
+}
+
+/* Node and link styles */
+.node {
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+}
+
+.node circle {
+    stroke: #000;
+    stroke-width: 2;
+}
+
+.node text {
+    text-anchor: middle;
+    dominant-baseline: central;
+    user-select: none;
+    pointer-events: none;
+}
+
+.link {
+    stroke-width: 2;
+    cursor: pointer;
+}
+
+.link:hover {
+    stroke-width: 4;
+}
+
+.link path {
+    cursor: pointer;
+}
+
+/* Popup styles */
+#info-popup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    border: 2px solid #333;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    z-index: 100;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Context menu styles */
+.context-menu {
+    position: fixed;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    z-index: 1000;
+    min-width: 120px;
+    padding: 4px 0;
+}
+
+.context-menu-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.context-menu-item:last-child {
+    border-bottom: none;
+}
+
+.context-menu-item:hover {
+    background-color: #f0f0f0;
+    color: #000;
+}
+
+.context-menu-item.disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.context-menu-item.disabled:hover {
+    background-color: transparent;
+}
+
+/* Network container editing border */
+.network-container-editing {
+    border: 4px solid #dc3545 !important;
+    border-radius: 4px;
+    transition: border 0.3s ease;
+}
+
+/* Search styles */
+#node-search {
+    width: 500px !important;
+    flex: none !important;
+    min-width: 500px !important;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    width: auto !important;
+}
+
+.search-results-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 500px;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1001;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.search-result-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s ease;
+}
+
+.search-result-item:hover,
+.search-result-item.selected {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Tooltip styles */
+.node-tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 300px;
+    z-index: 10000;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Highlight animation */
+@keyframes highlight-pulse {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 193, 7, 0)); }
+    25%, 75% { filter: drop-shadow(0 0 20px rgba(255, 193, 7, 1)); }
+    50% { filter: drop-shadow(0 0 30px rgba(255, 193, 7, 1)); }
+}
+
+.node-highlight {
+    animation: highlight-pulse 3s ease-in-out;
+}
+
+/* Parent node effects */
+.parent-node-glow-blue {
+    filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.6)) drop-shadow(0 0 16px rgba(0, 123, 255, 0.3));
+}
+
+.parent-node-glow-red {
+    filter: drop-shadow(0 0 8px rgba(252, 11, 11, 0.6)) drop-shadow(0 0 16px rgba(255, 30, 0, 0.3));
+}
+
+.parent-node-glow-green {
+    filter: drop-shadow(0 0 8px rgba(41, 196, 10, 0.6)) drop-shadow(0 0 16px rgba(78, 134, 5, 0.3));
+}
+
+/* Drag preview */
+.drag-preview {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.8;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    border: 2px solid #007bff;
+    border-radius: 6px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 60px;
+    min-height: 50px;
+    box-sizing: border-box;
+}
+
+.drag-preview .palette-node-icon {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 2px;
+}
+
+.drag-preview .palette-node-icon img {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+.drag-preview .palette-node-label {
+    font-size: 8px;
+    line-height: 1;
+    text-align: center;
+    word-wrap: break-word;
+    max-width: 100%;
+}
+
+/* Utility classes */
+.palette-hidden {
+    display: none !important;
+}
+
+.resize-handle {
+    cursor: nw-resize !important;
+}
+
+.resize-handle:hover {
+    fill: #45a049 !important;
+}
+
+/* Basic button styles - you may need to adjust these based on your btn-aviva class */
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+
+.btn-aviva {
+    background-color: #007bff;
+    color: white;
+    border: none;
+}
+
+.btn-aviva:hover {
+    background-color: #0056b3;
+}
+
+.btn-outline-secondary {
+    background-color: white;
+    color: #6c757d;
+    border: 1px solid #6c757d;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    color: white;
+}
+
+.form-control {
+    display: block;
+    width: 100%;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+}
+
+.input-group-append {
+    display: flex;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.col-1, .col-3, .col-4, .col-12 {
+    position: relative;
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+.col-1 { flex: 0 0 8.333333%; max-width: 8.333333%; }
+.col-3 { flex: 0 0 25%; max-width: 25%; }
+.col-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
+.col-12 { flex: 0 0 100%; max-width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="menu-bar">
+        <div class="dropdown">
+          <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('fileMenu')">File</button>
+          <div id="fileMenu" class="dropdown-content">
+            <button id="new-btn">New Web (Ctrl + Alt + n)</button>
+            <button id="save-btn">Save Web (Ctrl + Alt + s)</button>
+            <button id="save-as-new-btn">Save As new Web (Ctrl + Alt + q)</button>
+            <button id="load-btn">Load Web (Ctrl + Alt + p)</button>
+            <button id="delete-btn">Delete Web (Ctrl + Alt + d)</button>
+            <button id="import-json-btn">Import JSON (Ctrl + Alt + i)</button>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('editMenu')">Edit</button>
+          <div id="editMenu" class="dropdown-content">
+            <button id="clear-btn">Clear Web (Ctrl + Alt + x)</button>
+            <button id="undo-btn">Undo (Ctrl + Alt + z)</button>
+            <button id="redo-btn">Redo (Ctrl + Alt + y)</button>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('viewMenu')">View</button>
+          <div id="viewMenu" class="dropdown-content">
+            <button id="fit-btn">Fit to Screen</button>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('exportMenu')">Export</button>
+          <div id="exportMenu" class="dropdown-content">
+            <button id ="download-PDF-btn">Download as PDF</button>
+            <button id="generate-report-btn">Generate Report</button>
+          </div>
+        </div>
+    </div>
+
+    <!-- Controls Section -->
+    <div id="controls">
+        <div class="">
+            <div class="row">
+                <div class="col-12">
+                    <div class="row">
+                        <div class="col-4" style="display: flex; flex-direction: column; align-items: center;">
+                            <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                                <a class="btn btn-aviva palette-hidden" style="margin-right: 10px; display: none" id="palette-toggle" >Hide Palette</a>
+                                <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="connect-btn">Connect Nodes</a>
+                                <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="recolourBorderBox-btn">Recolour Border Box</a>
+                                <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="recolorEntity-btn">Recolour Entity</a>
+                                <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="rename-btn">Rename Node</a>
+                                <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="renameLink-btn">Edit Link</a>
+                            </div>
+                        </div>
+                        <div class="col-4" style="display: flex; justify-content: center;">
+                            <!-- These are duplicates - commented out to avoid conflicts
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="clear-btn">Clear Web</a>
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="fit-btn">Fit to Screen</a>
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="undo-btn">Undo</a>
+                            <a class="btn btn-aviva"  style="margin-right: 10px; display: none;" id="redo-btn">Redo</a>
+                            <a class="btn btn-aviva" id ="download-PDF-btn" style="margin-right: 10px; display: none;">Download as PDF</a>
+                            <a class="btn btn-aviva" id="generate-report-btn" style="display: none;">Generate Report</a>
+                            -->
+                        </div>
+                        <div class="col-3" style="display: flex; justify-content: center;">
+                            <!-- These are duplicates - commented out to avoid conflicts
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="new-btn">New Web</a>
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="save-btn">Save Web</a>
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="load-btn">Load Web</a>
+                            <a class="btn btn-aviva" id="delete-btn" style="display: none;">Delete Web</a>
+                            -->
+                        </div>
+                        <div class="col-1" style="display: flex; justify-content: center;">
+                            <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="toggle-mode-btn1">View Mode</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-2" style="display: flex; justify-content: center; align-items: center; gap: 20px;">
+            <div id="web-name-display" style="font-weight: bold; color: #007bff; min-width: 150px;"></div>
+            <div style="position: relative; width: 850px;">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="node-search" placeholder="Search for a node..." autocomplete="off" style="width: 500px !important; flex: none;">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="button" id="search-btn">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <button class="btn btn-outline-secondary" type="button" id="clear-search-btn" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="col-1" style="display: flex; justify-content: center;">
+                            <a class="btn btn-aviva" style="margin-right: 10px; margin-left: 100px;" id="toggle-mode-btn">View Mode</a>
+                        </div>
+                    </div>
+                </div>
+                <div id="search-results" class="search-results-dropdown" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- Left Sidebar with Palette -->
+        <div class="left-sidebar">
+            <div id="node-palette">
+                <div class="palette-node" data-node-type="key_person" data-node-name="Key Person">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/key_person.png" alt="Key Person">
+                    </div>
+                    <span class="palette-node-label">Key Person</span>
+                </div>
+
+                <div class="palette-node" data-node-type="person" data-node-name="Person">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/person.png" alt="Person">
+                    </div>
+                    <span class="palette-node-label">Person</span>
+                </div>
+
+                <div class="palette-node" data-node-type="telephone" data-node-name="Phone">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/telephone.png" alt="Telephone">
+                    </div>
+                    <span class="palette-node-label">Phone</span>
+                </div>
+
+                <div class="palette-node" data-node-type="location" data-node-name="Location">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/location.png" alt="Location">
+                    </div>
+                    <span class="palette-node-label">Location</span>
+                </div>
+
+                <div class="palette-node" data-node-type="address" data-node-name="Address">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/address.png" alt="Address">
+                    </div>
+                    <span class="palette-node-label">Address</span>
+                </div>
+
+                <div class="palette-node" data-node-type="email" data-node-name="Email">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/email.png" alt="Email">
+                    </div>
+                    <span class="palette-node-label">Email</span>
+                </div>
+
+                <div class="palette-node" data-node-type="company" data-node-name="Company">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/company.png" alt="Company">
+                    </div>
+                    <span class="palette-node-label">Company</span>
+                </div>
+
+                <div class="palette-node" data-node-type="car" data-node-name="Car">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/car.png" alt="Car">
+                    </div>
+                    <span class="palette-node-label">Car</span>
+                </div>
+
+                <div class="palette-node" data-node-type="suv" data-node-name="SUV">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/suv.png" alt="SUV">
+                    </div>
+                    <span class="palette-node-label">SUV</span>
+                </div>
+
+                <div class="palette-node" data-node-type="van" data-node-name="Van">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/van.png" alt="Van">
+                    </div>
+                    <span class="palette-node-label">Van</span>
+                </div>
+
+                <div class="palette-node" data-node-type="lorry" data-node-name="Lorry">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/lorry.png" alt="Lorry">
+                    </div>
+                    <span class="palette-node-label">Lorry</span>
+                </div>
+
+                <div class="palette-node" data-node-type="motorBike" data-node-name="MotorBike">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/motor_bike.png" alt="MotorBike">
+                    </div>
+                    <span class="palette-node-label">Motor Bike</span>
+                </div>
+
+                <div class="palette-node" data-node-type="moped" data-node-name="Moped">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/moped.png" alt="Moped">
+                    </div>
+                    <span class="palette-node-label">Moped</span>
+                </div>
+
+                <div class="palette-node" data-node-type="claim" data-node-name="Claim">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/claim.png" alt="Claim">
+                    </div>
+                    <span class="palette-node-label">Claim</span>
+                </div>
+
+                <div class="palette-node" data-node-type="policy" data-node-name="Policy">
+                    <div class="palette-node-icon">
+                        <img src="static_pages/casualty/images/policy.png" alt="Policy">
+                    </div>
+                    <span class="palette-node-label">Policy</span>
+                </div>
+
+                <div class="palette-node" data-node-type="entity" data-node-name="Entity">
+                    <div class="palette-node-icon">
+                        <div style="width: 16px; height: 12px; background-color: white; border-radius: 2px; position: relative;">
+                            <div style="position: absolute; top: 3px; left: 2px; right: 2px; height: 1px; background-color: #FF6B35;"></div>
+                            <div style="position: absolute; top: 7px; left: 2px; right: 2px; height: 1px; background-color: #FF6B35;"></div>
+                        </div>
+                    </div>
+                    <span class="palette-node-label">Entity</span>
+                </div>
+
+                <div class="palette-node" data-node-type="borderBox" data-node-name="Border Box">
+                    <div class="palette-node-icon">
+                    </div>
+                    <span class="palette-node-label">Border Box</span>
+                </div>
+
+                <div class="palette-node" data-node-type="connector" data-node-name="Connector">
+                    <div class="palette-node-icon">
+                        <div style="width: 16px; height: 16px; border-radius: 50%; background-color: white;"></div>
+                    </div>
+                    <span class="palette-node-label">Connector</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Content Area -->
+        <div class="center-content">
+            <div id="mode-banner" class="mode-banner design-mode">
+                DESIGN MODE - Click nodes to add connections
+            </div>
+
+            <svg id="network-container">
+                <g id="graph-layer"></g>
+            </svg>
+        </div>
+
+        <!-- Right Sidebar (empty for future use) -->
+        <div class="right-sidebar">
+            <!-- Future buttons will go here -->
+        </div>
+    </div>
+
+    <div id="info-popup" class="hidden">
+        <h2 id="popup-name"></h2>
+        <p id="popup-info"></p>
+        <a id="close-popup-btn" class="btn btn-aviva">Close</a>
+    </div>
+
+    <div id="context-menu" class="context-menu" style="display: none;">
+        <div class="context-menu-item" id="context-rename">Edit Node</div>
+        <div class="context-menu-item" id="context-delete">Delete Node</div>
+        <div class="context-menu-item" id="context-add-node">Add Link/s</div>
+    </div>
+
+    <div id="link-context-menu" class="context-menu" style="display: none;">
+        <div class="context-menu-item" id="link-context-rename">Edit Link</div>
+        <div class="context-menu-item" id="link-context-delete">Delete Link</div>
+    </div>
+
+    <!-- External Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+    <!-- Dropdown toggle function -->
+    <script>
+        function toggleDropdown(menuId) {
+            const menu = document.getElementById(menuId);
+            const allMenus = document.querySelectorAll('.dropdown-content');
+
+            // Close all other menus
+            allMenus.forEach(m => {
+                if (m.id !== menuId) {
+                    m.style.display = 'none';
+                }
+            });
+
+            // Toggle current menu
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Close dropdowns when clicking outside
+        window.addEventListener('click', function(e) {
+            if (!e.target.matches('.btn-aviva')) {
+                const dropdowns = document.querySelectorAll('.dropdown-content');
+                dropdowns.forEach(dropdown => {
+                    dropdown.style.display = 'none';
+                });
+            }
+        });
+
+        // Message modal replacement for C# backend messages
+        const message_modal = {
+            message: function(title, message) {
+                // Remove HTML tags for alert display
+                const cleanMessage = message ? message.replace(/<[^>]*>/g, '') : '';
+                alert(title + (cleanMessage ? '\n\n' + cleanMessage : ''));
+            },
+            show: function(title, message) {
+                const cleanMessage = message ? message.replace(/<[^>]*>/g, '') : '';
+                alert(title + (cleanMessage ? '\n\n' + cleanMessage : ''));
+            },
+            display: function(show) {
+                // Used to hide/show modal - not needed for alerts
+            }
+        };
+
+        // Confirm modal replacement for C# backend confirmations
+        const confirm_modal = {
+            currentOkCallback: null,
+            currentCancelCallback: null,
+
+            message: function(title, content, okCallback, cancelCallback, options) {
+                this.currentOkCallback = okCallback;
+                this.currentCancelCallback = cancelCallback;
+
+                // Check if content is HTML (contains < and >)
+                if (typeof content === 'string' && content.includes('<')) {
+                    // Show custom modal for HTML content
+                    this.showCustomModal(title, content);
+                } else {
+                    // Use native confirm for simple text
+                    const cleanContent = typeof content === 'string' ? content.replace(/<[^>]*>/g, '') : content;
+                    if (confirm(title + '\n\n' + cleanContent)) {
+                        if (okCallback) okCallback();
+                    } else {
+                        if (cancelCallback) cancelCallback();
+                    }
+                }
+            },
+
+            showCustomModal: function(title, htmlContent) {
+                // Create modal overlay
+                const overlay = document.createElement('div');
+                overlay.id = 'custom-modal-overlay';
+                overlay.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;';
+
+                // Create modal container
+                const modal = document.createElement('div');
+                modal.id = 'custom-modal';
+                modal.style.cssText = 'background: white; padding: 20px; border-radius: 8px; max-width: 500px; max-height: 80vh; overflow-y: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1);';
+
+                // Add title
+                const titleEl = document.createElement('h3');
+                titleEl.textContent = title;
+                titleEl.style.cssText = 'margin-top: 0; margin-bottom: 15px;';
+
+                // Add content
+                const contentEl = document.createElement('div');
+                contentEl.innerHTML = htmlContent;
+                contentEl.style.cssText = 'margin-bottom: 20px;';
+
+                // Add buttons
+                const buttonContainer = document.createElement('div');
+                buttonContainer.style.cssText = 'display: flex; gap: 10px; justify-content: flex-end;';
+
+                const okBtn = document.createElement('button');
+                okBtn.textContent = 'OK';
+                okBtn.className = 'btn btn-aviva';
+                okBtn.onclick = () => {
+                    const result = this.currentOkCallback ? this.currentOkCallback() : null;
+                    if (result !== false) {
+                        this.close();
+                    }
+                };
+
+                const cancelBtn = document.createElement('button');
+                cancelBtn.textContent = 'Cancel';
+                cancelBtn.className = 'btn btn-outline-secondary';
+                cancelBtn.onclick = () => {
+                    if (this.currentCancelCallback) this.currentCancelCallback();
+                    this.close();
+                };
+
+                buttonContainer.appendChild(okBtn);
+                buttonContainer.appendChild(cancelBtn);
+
+                modal.appendChild(titleEl);
+                modal.appendChild(contentEl);
+                modal.appendChild(buttonContainer);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+            },
+
+            display: function(show) {
+                const overlay = document.getElementById('custom-modal-overlay');
+                if (show) {
+                    if (overlay) overlay.style.display = 'flex';
+                } else {
+                    this.close();
+                }
+            },
+
+            close: function() {
+                const overlay = document.getElementById('custom-modal-overlay');
+                if (overlay) overlay.remove();
+            }
+        };
+
+        // JSON Import Functionality
+        function importWebFromJSON() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const jsonData = JSON.parse(event.target.result);
+                        processJSONImport(jsonData);
+                    } catch (error) {
+                        message_modal.message('Import Error', 'Invalid JSON file: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            input.click();
+        }
+
+        function processJSONImport(jsonData) {
+            if (!jsonData.nodes || !Array.isArray(jsonData.nodes)) {
+                message_modal.message('Import Error', 'JSON must contain a "nodes" array');
+                return;
+            }
+
+            // Clear current web
+            nodes = [];
+            links = [];
+
+            // Map to store node names to generated IDs
+            const nodeIdMap = new Map();
+
+            // Create nodes
+            jsonData.nodes.forEach(nodeData => {
+                const nodeId = `node-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
+                const node = {
+                    id: nodeId,
+                    name: nodeData.name || 'Unnamed Node',
+                    x: nodeData.x || Math.random() * 800,
+                    y: nodeData.y || Math.random() * 600,
+                    color: nodeData.color || '#829E8F',
+                    size: nodeData.size || 3,
+                    info: nodeData.info || '',
+                    type: nodeData.type || 'default',
+                    borderColor: nodeData.borderColor || (nodeData.type === 'entity' ? '#000000' : undefined),
+                    borderWidth: nodeData.borderWidth || (nodeData.type === 'entity' ? '2' : undefined),
+                    textColour: nodeData.textColour || '#000000',
+                    width: nodeData.width || undefined,
+                    height: nodeData.height || undefined
+                };
+
+                nodes.push(node);
+                nodeIdMap.set(nodeData.name, nodeId);
+            });
+
+            // Create links if they exist
+            if (jsonData.links && Array.isArray(jsonData.links)) {
+                jsonData.links.forEach(linkData => {
+                    const sourceId = nodeIdMap.get(linkData.source);
+                    const targetId = nodeIdMap.get(linkData.target);
+
+                    if (sourceId && targetId) {
+                        links.push({
+                            sourceId: sourceId,
+                            targetId: targetId,
+                            name: linkData.name || '',
+                            linkColor: linkData.linkColor || '#666',
+                            linkStyle: linkData.linkStyle || 'solid'
+                        });
+                    } else {
+                        console.warn(`Link skipped: Could not find nodes for "${linkData.source}" -> "${linkData.target}"`);
+                    }
+                });
+            }
+
+            // Update the web
+            drawNetwork();
+            saveState();
+
+            // Update UI
+            if (jsonData.webName) {
+                currentWebName = jsonData.webName;
+                document.getElementById('web-name-display').textContent = currentWebName;
+            }
+
+            // Fit to screen
+            if (typeof fitToScreen === 'function') {
+                fitToScreen();
+            }
+
+            message_modal.message('Import Success',
+                `Imported ${nodes.length} nodes and ${links.length} links successfully!`);
+        }
+
+        // Add event listener for Import button
+        document.addEventListener('DOMContentLoaded', function() {
+            const importBtn = document.getElementById('import-json-btn');
+            if (importBtn) {
+                importBtn.addEventListener('click', importWebFromJSON);
+            }
+
+            // Add keyboard shortcut Ctrl+Alt+I
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.altKey && e.key === 'i') {
+                    e.preventDefault();
+                    importWebFromJSON();
+                }
+            });
+        });
+    </script>
+
+    <!-- Main JavaScript -->
+    <script src="fraud_spider.js"></script>
+
+    <!--
+    NOTE: C# server-side functions have been commented out.
+    Any functionality that requires server-side processing (like save/load/delete operations)
+    will need to be reimplemented using localStorage or a different backend solution.
+
+    The following C# functions from fraud_spider.aspx.cs are not available:
+    - SaveWeb (save web data to server)
+    - LoadWeb (load web data from server)
+    - DeleteWeb (delete web data from server)
+    - Any other server-side data persistence
+
+    You may need to modify fraud_spider.js to use localStorage or implement a REST API
+    for data persistence instead of the ASP.NET backend.
+    -->
+</body>
+</html>

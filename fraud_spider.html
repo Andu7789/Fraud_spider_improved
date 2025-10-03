@@ -1,0 +1,1054 @@
+<%@ Page Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" CodeFile="fraud_spider.aspx.cs"
+    Inherits="_Default" EnableEventValidation="false" MaintainScrollPositionOnPostback="true" %>
+
+    <%@ MasterType VirtualPath="~/MasterPage.master" %>
+
+        <asp:Content ID="mltHead" ContentPlaceHolderID="head" runat="server">
+            <title>Fraud Spider</title>
+            <link rel="stylesheet" href="css/CasualtyStyleSheet.css?2025_08_15" type="text/css" />
+            <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
+            <meta charset="utf-8" />
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+            <style>
+   body {
+    background-color: #f4f4f4;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* Main layout container */
+.main-layout {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+}
+
+/* Left sidebar for palette */
+.left-sidebar {
+    width: 120px; /* Width of widest palette item + padding */
+    background-color: #f8f9fa;
+    border-right: 2px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 8px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* Right sidebar for future buttons */
+.right-sidebar {
+    width: 120px; /* Same width as left sidebar */
+    background-color: #f8f9fa;
+    border-left: 2px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 8px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* Center content area */
+.center-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* Allows shrinking */
+}
+
+/* Menu bar stays at top */
+.menu-bar {
+    display: flex;
+    justify-content: center;
+    padding: 10px 20px 0 20px;
+    margin-top: 50px;
+    gap: 30px;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    background-color: #f4f4f4;
+}
+
+/* Controls section */
+#controls {
+    padding: 5px 20px 0 20px;
+    box-sizing: border-box;
+    background-color: #f4f4f4;
+}
+
+/* Mode banner */
+#mode-banner {
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* Network container fills remaining space */
+#network-container {
+    flex: 1;
+    border: 2px solid #ccc;
+    background-color: #fff;
+    box-sizing: border-box;
+}
+
+/* Palette nodes in left sidebar */
+.palette-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 2px;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: grab;
+    transition: all 0.2s ease;
+    user-select: none;
+    width: 90%;
+    box-sizing: border-box;
+    min-height: 50px;
+}
+
+.palette-node:hover {
+    background-color: #e9ecef;
+    border-color: #007bff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+}
+
+.palette-node:active {
+    cursor: grabbing;
+    transform: translateY(-1px);
+}
+
+.palette-node-icon {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.palette-node-icon img {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50%;
+}
+
+.palette-node-label {
+    font-size: 9px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    line-height: 1.1;
+    word-wrap: break-word;
+}
+
+/* Special palette icon variants */
+.palette-node[data-node-type="borderBox"] .palette-node-icon {
+    border: 2px solid #000000;
+    background: transparent;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+}
+
+.palette-node[data-node-type="entity"] .palette-node-icon {
+    background-color: #FF6B35;
+    border-radius: 4px;
+}
+
+.palette-node[data-node-type="connector"] .palette-node-icon {
+    background-color: #007bff;
+}
+
+/* Hide palette initially */
+#node-palette {
+    display: none;
+}
+
+#node-palette.active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Dropdown styles */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 220px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    z-index: 100;
+    border-radius: 4px;
+    padding: 4px 0;
+}
+
+.dropdown-content button {
+    background-color: #f9f9f9;
+    color: #333;
+    border: none;
+    padding: 10px 12px;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.dropdown-content button:hover {
+    background-color: #ddd;
+}
+
+/* Mode banner styles */
+.mode-banner {
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+.design-mode {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.view-mode {
+    background-color: #198754;
+    color: #ffffff;
+}
+
+/* Node and link styles */
+.node {
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+}
+
+.node circle {
+    stroke: #000;
+    stroke-width: 2;
+}
+
+.node text {
+    text-anchor: middle;
+    dominant-baseline: central;
+    user-select: none;
+    pointer-events: none;
+}
+
+.link {
+    stroke-width: 2;
+    cursor: pointer;
+}
+
+.link:hover {
+    stroke-width: 4;
+}
+
+.link path {
+    cursor: pointer;
+}
+
+/* Popup styles */
+#info-popup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    border: 2px solid #333;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    z-index: 100;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Context menu styles */
+.context-menu {
+    position: fixed;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    z-index: 1000;
+    min-width: 120px;
+    padding: 4px 0;
+}
+
+.context-menu-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.context-menu-item:last-child {
+    border-bottom: none;
+}
+
+.context-menu-item:hover {
+    background-color: #f0f0f0;
+    color: #000;
+}
+
+.context-menu-item.disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.context-menu-item.disabled:hover {
+    background-color: transparent;
+}
+
+/* Network container editing border */
+.network-container-editing {
+    border: 4px solid #dc3545 !important;
+    border-radius: 4px;
+    transition: border 0.3s ease;
+}
+
+/* Search styles */
+#node-search {
+    width: 500px !important;
+    flex: none !important;
+    min-width: 500px !important;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    width: auto !important;
+}
+
+.search-results-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 500px;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1001;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.search-result-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s ease;
+}
+
+.search-result-item:hover,
+.search-result-item.selected {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Tooltip styles */
+.node-tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 300px;
+    z-index: 10000;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Highlight animation */
+@keyframes highlight-pulse {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 193, 7, 0)); }
+    25%, 75% { filter: drop-shadow(0 0 20px rgba(255, 193, 7, 1)); }
+    50% { filter: drop-shadow(0 0 30px rgba(255, 193, 7, 1)); }
+}
+
+.node-highlight {
+    animation: highlight-pulse 3s ease-in-out;
+}
+
+/* Parent node effects */
+.parent-node-glow-blue {
+    filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.6)) drop-shadow(0 0 16px rgba(0, 123, 255, 0.3));
+}
+
+.parent-node-glow-red {
+    filter: drop-shadow(0 0 8px rgba(252, 11, 11, 0.6)) drop-shadow(0 0 16px rgba(255, 30, 0, 0.3));
+}
+
+.parent-node-glow-green {
+    filter: drop-shadow(0 0 8px rgba(41, 196, 10, 0.6)) drop-shadow(0 0 16px rgba(78, 134, 5, 0.3));
+}
+
+/* Drag preview */
+.drag-preview {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.8;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    border: 2px solid #007bff;
+    border-radius: 6px;
+    padding: 8px 6px; /* Reduced padding from 5px to 8px 6px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 60px; /* Fixed narrow width */
+    min-height: 50px; /* Minimum height */
+    box-sizing: border-box;
+}
+
+.drag-preview .palette-node-icon {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 2px;
+}
+
+.drag-preview .palette-node-icon img {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+.drag-preview .palette-node-label {
+    font-size: 8px;
+    line-height: 1;
+    text-align: center;
+    word-wrap: break-word;
+    max-width: 100%;
+}
+
+/* Utility classes */
+.palette-hidden {
+    display: none !important;
+}
+
+.resize-handle {
+    cursor: nw-resize !important;
+}
+
+.resize-handle:hover {
+    fill: #45a049 !important;
+}
+    
+</style>
+                            
+        </style>
+
+        <div class="menu-bar">
+            <div class="dropdown">
+              <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('fileMenu')">File</button>
+              <div id="fileMenu" class="dropdown-content">
+                <button id="new-btn">New Web (Ctrl + Alt + n)</button>
+                <button id="save-btn">Save Web (Ctrl + Alt + s)</button>
+                <button id="save-as-new-btn">Save As new Web (Ctrl + Alt + q)</button>
+                <button id="load-btn">Load Web (Ctrl + Alt + p)</button>
+                <button id="delete-btn">Delete Web (Ctrl + Alt + d)</button>
+                <button id="import-json-btn">Import JSON (Ctrl + Alt + i)</button>
+              </div>
+            </div>
+          
+            <div class="dropdown">
+              <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('editMenu')">Edit</button>
+              <div id="editMenu" class="dropdown-content">
+                <button id="clear-btn">Clear Web (Ctrl + Alt + x)</button>
+                <button id="undo-btn">Undo (Ctrl + Alt + z)</button>
+                <button id="redo-btn">Redo (Ctrl + Alt + y)</button>
+              </div>
+            </div>
+          
+            <div class="dropdown">
+              <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('viewMenu')">View</button>
+              <div id="viewMenu" class="dropdown-content">
+                <button id="fit-btn">Fit to Screen</button>
+              </div>
+            </div>
+          
+            <div class="dropdown">
+              <button class="btn btn-aviva" style="width: 85px" onclick="toggleDropdown('exportMenu')">Export</button>
+              <div id="exportMenu" class="dropdown-content">
+                <button id ="download-PDF-btn">Download as PDF</button>
+                <button id="generate-report-btn">Generate Report</button>
+              </div>
+            </div>
+        </div>
+          
+        </asp:Content>
+
+        <asp:Content ID="FraudSpiderMain" ContentPlaceHolderID="Main" runat="server">
+            <div id="controls">
+                <div class="" style="">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-4" style="display: flex; flex-direction: column; align-items: center;">
+                                    <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                                        <a class="btn btn-aviva palette-hidden" style="margin-right: 10px; display: none" id="palette-toggle" >Hide Palette</a>
+                                        <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="connect-btn">Connect Nodes</a>
+                                        <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="recolourBorderBox-btn">Recolour Border Box</a>
+                                        <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="recolorEntity-btn">Recolour Entity</a>
+                                        <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="rename-btn">Rename Node</a>
+                                        <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="renameLink-btn">Edit Link</a>
+                                    </div>
+                                </div>
+                                <div class="col-4" style="display: flex; justify-content: center;">
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="clear-btn">Clear Web</a>
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="fit-btn">Fit to Screen</a>
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="undo-btn">Undo</a>
+                                    <a class="btn btn-aviva"  style="margin-right: 10px; display: none;" id="redo-btn">Redo</a>
+                                    <a class="btn btn-aviva" id ="download-PDF-btn" style="margin-right: 10px; display: none;">Download as PDF</a>
+                                    <a class="btn btn-aviva" id="generate-report-btn" style="display: none;">Generate Report</a>
+        
+                                </div>
+                                <div class="col-3" style="display: flex; justify-content: center;">
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="new-btn">New Web</a>
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="save-btn">Save Web</a>
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="load-btn">Load Web</a>
+                                    <a class="btn btn-aviva" id="delete-btn" style="display: none;">Delete Web</a>
+                                </div>
+                                <div class="col-1" style="display: flex; justify-content: center;">
+                                    <a class="btn btn-aviva" style="margin-right: 10px; display: none;" id="toggle-mode-btn1">View Mode</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="form-group mb-2" style="display: flex; justify-content: center;">
+                    <div style="position: relative; width: 850px;"> 
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="node-search" placeholder="Search for a node..." autocomplete="off" style="width: 500px !important; flex: none;">
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-secondary" type="button" id="search-btn">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                <button class="btn btn-outline-secondary" type="button" id="clear-search-btn" style="display: none;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                <div class="col-1" style="display: flex; justify-content: center;">
+                                    <a class="btn btn-aviva" style="margin-right: 10px; margin-left: 100px;" id="toggle-mode-btn">View Mode</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="search-results" class="search-results-dropdown" style="display: none;"></div>
+                    </div>
+                </div>
+                
+            </div>
+    
+    
+            <div class="main-layout">
+                <!-- Left Sidebar with Palette -->
+                <div class="left-sidebar">
+                    <div id="node-palette">
+                        <div class="palette-node" data-node-type="key_person" data-node-name="Key Person">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/key_person.png" alt="Key Person">
+                            </div>
+                            <span class="palette-node-label">Key Person</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="person" data-node-name="Person">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/person.png" alt="Person">
+                            </div>
+                            <span class="palette-node-label">Person</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="telephone" data-node-name="Phone">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/telephone.png" alt="Telephone">
+                            </div>
+                            <span class="palette-node-label">Phone</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="location" data-node-name="Location">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/location.png" alt="Location">
+                            </div>
+                            <span class="palette-node-label">Location</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="address" data-node-name="Address">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/address.png" alt="Address">
+                            </div>
+                            <span class="palette-node-label">Address</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="email" data-node-name="Email">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/email.png" alt="Email">
+                            </div>
+                            <span class="palette-node-label">Email</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="company" data-node-name="Company">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/company.png" alt="Company">
+                            </div>
+                            <span class="palette-node-label">Company</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="car" data-node-name="Car">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/car.png" alt="Car">
+                            </div>
+                            <span class="palette-node-label">Car</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="suv" data-node-name="SUV">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/suv.png" alt="SUV">
+                            </div>
+                            <span class="palette-node-label">SUV</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="van" data-node-name="Van">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/van.png" alt="Van">
+                            </div>
+                            <span class="palette-node-label">Van</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="lorry" data-node-name="Lorry">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/lorry.png" alt="Lorry">
+                            </div>
+                            <span class="palette-node-label">Lorry</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="motorBike" data-node-name="MotorBike">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/motor_bike.png" alt="MotorBike">
+                            </div>
+                            <span class="palette-node-label">Motor Bike</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="moped" data-node-name="Moped">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/moped.png" alt="Moped">
+                            </div>
+                            <span class="palette-node-label">Moped</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="claim" data-node-name="Claim">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/claim.png" alt="Claim">
+                            </div>
+                            <span class="palette-node-label">Claim</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="policy" data-node-name="Policy">
+                            <div class="palette-node-icon">
+                                <img src="static_pages/casualty/images/policy.png" alt="Policy">
+                            </div>
+                            <span class="palette-node-label">Policy</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="entity" data-node-name="Entity">
+                            <div class="palette-node-icon">
+                                <div style="width: 16px; height: 12px; background-color: white; border-radius: 2px; position: relative;">
+                                    <div style="position: absolute; top: 3px; left: 2px; right: 2px; height: 1px; background-color: #FF6B35;"></div>
+                                    <div style="position: absolute; top: 7px; left: 2px; right: 2px; height: 1px; background-color: #FF6B35;"></div>
+                                </div>
+                            </div>
+                            <span class="palette-node-label">Entity</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="borderBox" data-node-name="Border Box">
+                            <div class="palette-node-icon">
+                            </div>
+                            <span class="palette-node-label">Border Box</span>
+                        </div>
+        
+                        <div class="palette-node" data-node-type="connector" data-node-name="Connector">
+                            <div class="palette-node-icon">
+                                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: white;"></div>
+                            </div>
+                            <span class="palette-node-label">Connector</span>
+                        </div>
+                    </div>
+                </div>
+
+
+     <!-- Center Content Area -->
+     <div class="center-content">
+        <div id="mode-banner" class="mode-banner design-mode">
+            DESIGN MODE - Click nodes to add connections
+        </div>
+
+        <svg id="network-container">
+            <g id="graph-layer"></g>
+        </svg>
+    </div>
+
+    <!-- Right Sidebar (empty for future use) -->
+    <div class="right-sidebar">
+        <!-- Future buttons will go here -->
+    </div>
+</div>
+
+    <div id="info-popup" class="hidden">
+        <h2 id="popup-name"></h2>
+        <p id="popup-info"></p>
+        <a id="close-popup-btn" class="btn btn-aviva">Close</a>
+    </div>
+
+    <div id="context-menu" class="context-menu" style="display: none;">
+        <div class="context-menu-item" id="context-rename">Edit Node</div>
+        <div class="context-menu-item" id="context-delete">Delete Node</div>
+        <div class="context-menu-item" id="context-add-node">Add Link/s</div>
+    </div>
+
+    <div id="link-context-menu" class="context-menu" style="display: none;">
+        <div class="context-menu-item" id="link-context-rename">Edit Link</div>
+        <div class="context-menu-item" id="link-context-delete">Delete Link</div>
+
+    </div>
+
+    </body>
+
+    </html>
+
+
+        </asp:Content>
+
+        <asp:Content ID="SidebarContent" runat="server" ContentPlaceHolderID="Sidebar">
+        </asp:Content>
+
+        <asp:Content ID="Javascript" ContentPlaceHolderID="Javascript" runat="server">
+            <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+            <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+            <script src="static_pages\casualty\js\fraud_spider.js"></script>
+
+            <script>
+                // JSON Import Functionality
+                function importWebFromJSON() {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = '.json';
+
+                    input.onchange = function(e) {
+                        const file = e.target.files[0];
+                        if (!file) return;
+
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            try {
+                                const jsonData = JSON.parse(event.target.result);
+                                processJSONImport(jsonData);
+                            } catch (error) {
+                                message_modal.message('Import Error', 'Invalid JSON file: ' + error.message);
+                            }
+                        };
+                        reader.readAsText(file);
+                    };
+
+                    input.click();
+                }
+
+                // Auto-layout algorithms
+                function calculateAutoLayout(nodes, layoutType, links) {
+                    const positions = [];
+                    const centerX = 600;
+                    const centerY = 400;
+                    const canvasWidth = 1200;
+                    const canvasHeight = 800;
+
+                    switch(layoutType) {
+                        case 'circular':
+                            // Circular layout - nodes arranged in a circle
+                            const radius = Math.min(canvasWidth, canvasHeight) * 0.35;
+                            nodes.forEach((node, i) => {
+                                const angle = (i / nodes.length) * 2 * Math.PI;
+                                positions.push({
+                                    x: centerX + radius * Math.cos(angle),
+                                    y: centerY + radius * Math.sin(angle)
+                                });
+                            });
+                            break;
+
+                        case 'grid':
+                            // Grid layout - nodes in rows and columns
+                            const cols = Math.ceil(Math.sqrt(nodes.length));
+                            const rows = Math.ceil(nodes.length / cols);
+                            const xSpacing = canvasWidth / (cols + 1);
+                            const ySpacing = canvasHeight / (rows + 1);
+
+                            nodes.forEach((node, i) => {
+                                const row = Math.floor(i / cols);
+                                const col = i % cols;
+                                positions.push({
+                                    x: xSpacing * (col + 1),
+                                    y: ySpacing * (row + 1)
+                                });
+                            });
+                            break;
+
+                        case 'hierarchical':
+                            // Hierarchical layout - tries to identify central nodes and arrange around them
+                            positions.push(...calculateHierarchicalLayout(nodes, links, canvasWidth, canvasHeight));
+                            break;
+
+                        case 'force':
+                            // Simple force-directed layout (basic version)
+                            positions.push(...calculateForceLayout(nodes, links, canvasWidth, canvasHeight));
+                            break;
+
+                        default:
+                            // Random layout as fallback
+                            nodes.forEach(() => {
+                                positions.push({
+                                    x: Math.random() * (canvasWidth - 200) + 100,
+                                    y: Math.random() * (canvasHeight - 200) + 100
+                                });
+                            });
+                    }
+
+                    return positions;
+                }
+
+                function calculateHierarchicalLayout(nodes, links, width, height) {
+                    const positions = [];
+
+                    // Count connections for each node
+                    const connectionCount = new Map();
+                    nodes.forEach(node => connectionCount.set(node.name, 0));
+
+                    if (links) {
+                        links.forEach(link => {
+                            connectionCount.set(link.source, (connectionCount.get(link.source) || 0) + 1);
+                            connectionCount.set(link.target, (connectionCount.get(link.target) || 0) + 1);
+                        });
+                    }
+
+                    // Sort nodes by connection count (most connected first)
+                    const sortedNodes = nodes.map((node, index) => ({
+                        node,
+                        index,
+                        connections: connectionCount.get(node.name) || 0
+                    })).sort((a, b) => b.connections - a.connections);
+
+                    // Place most connected node in center
+                    const levels = [];
+                    const maxNodesPerLevel = 6;
+
+                    for (let i = 0; i < sortedNodes.length; i += maxNodesPerLevel) {
+                        levels.push(sortedNodes.slice(i, i + maxNodesPerLevel));
+                    }
+
+                    // Position nodes in concentric circles
+                    levels.forEach((level, levelIndex) => {
+                        const radius = levelIndex === 0 ? 0 : 150 + (levelIndex * 150);
+                        const angleStep = (2 * Math.PI) / level.length;
+
+                        level.forEach((item, i) => {
+                            const angle = i * angleStep;
+                            positions[item.index] = {
+                                x: width/2 + radius * Math.cos(angle),
+                                y: height/2 + radius * Math.sin(angle)
+                            };
+                        });
+                    });
+
+                    return positions;
+                }
+
+                function calculateForceLayout(nodes, links, width, height) {
+                    const positions = [];
+
+                    // Initialize with random positions
+                    const particles = nodes.map(() => ({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: 0,
+                        vy: 0
+                    }));
+
+                    // Simple force simulation (10 iterations)
+                    for (let iter = 0; iter < 50; iter++) {
+                        // Repulsion between all nodes
+                        for (let i = 0; i < particles.length; i++) {
+                            for (let j = i + 1; j < particles.length; j++) {
+                                const dx = particles[j].x - particles[i].x;
+                                const dy = particles[j].y - particles[i].y;
+                                const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                                const force = 1000 / (dist * dist);
+
+                                particles[i].vx -= force * dx / dist;
+                                particles[i].vy -= force * dy / dist;
+                                particles[j].vx += force * dx / dist;
+                                particles[j].vy += force * dy / dist;
+                            }
+                        }
+
+                        // Attraction along links
+                        if (links) {
+                            links.forEach(link => {
+                                const sourceIdx = nodes.findIndex(n => n.name === link.source);
+                                const targetIdx = nodes.findIndex(n => n.name === link.target);
+
+                                if (sourceIdx >= 0 && targetIdx >= 0) {
+                                    const dx = particles[targetIdx].x - particles[sourceIdx].x;
+                                    const dy = particles[targetIdx].y - particles[sourceIdx].y;
+                                    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                                    const force = dist * 0.01;
+
+                                    particles[sourceIdx].vx += force * dx / dist;
+                                    particles[sourceIdx].vy += force * dy / dist;
+                                    particles[targetIdx].vx -= force * dx / dist;
+                                    particles[targetIdx].vy -= force * dy / dist;
+                                }
+                            });
+                        }
+
+                        // Update positions with damping
+                        particles.forEach(p => {
+                            p.x += p.vx;
+                            p.y += p.vy;
+                            p.vx *= 0.9;
+                            p.vy *= 0.9;
+
+                            // Keep within bounds
+                            p.x = Math.max(100, Math.min(width - 100, p.x));
+                            p.y = Math.max(100, Math.min(height - 100, p.y));
+                        });
+                    }
+
+                    return particles.map(p => ({ x: p.x, y: p.y }));
+                }
+
+                function processJSONImport(jsonData) {
+                    if (!jsonData.nodes || !Array.isArray(jsonData.nodes)) {
+                        message_modal.message('Import Error', 'JSON must contain a "nodes" array');
+                        return;
+                    }
+
+                    // Clear current web
+                    nodes = [];
+                    links = [];
+
+                    // Map to store node names to generated IDs
+                    const nodeIdMap = new Map();
+
+                    // Auto-layout configuration
+                    const hasPositions = jsonData.nodes.some(n => n.x !== undefined && n.y !== undefined);
+                    const layoutType = jsonData.layoutType || (hasPositions ? 'manual' : 'circular'); // Options: 'circular', 'grid', 'force', 'manual'
+
+                    // Calculate positions if not provided
+                    let nodePositions = [];
+                    if (!hasPositions) {
+                        nodePositions = calculateAutoLayout(jsonData.nodes, layoutType, jsonData.links);
+                    }
+
+                    // Create nodes
+                    jsonData.nodes.forEach((nodeData, index) => {
+                        const nodeId = `node-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
+                        const node = {
+                            id: nodeId,
+                            name: nodeData.name || 'Unnamed Node',
+                            x: nodeData.x || nodePositions[index]?.x || Math.random() * 800,
+                            y: nodeData.y || nodePositions[index]?.y || Math.random() * 600,
+                            color: nodeData.color || '#829E8F',
+                            size: nodeData.size || 3,
+                            info: nodeData.info || '',
+                            type: nodeData.type || 'default',
+                            borderColor: nodeData.borderColor || (nodeData.type === 'entity' ? '#000000' : undefined),
+                            borderWidth: nodeData.borderWidth || (nodeData.type === 'entity' ? '2' : undefined),
+                            textColour: nodeData.textColour || '#000000',
+                            width: nodeData.width || undefined,
+                            height: nodeData.height || undefined
+                        };
+
+                        nodes.push(node);
+                        nodeIdMap.set(nodeData.name, nodeId);
+                    });
+
+                    // Create links if they exist
+                    if (jsonData.links && Array.isArray(jsonData.links)) {
+                        jsonData.links.forEach(linkData => {
+                            const sourceId = nodeIdMap.get(linkData.source);
+                            const targetId = nodeIdMap.get(linkData.target);
+
+                            if (sourceId && targetId) {
+                                links.push({
+                                    sourceId: sourceId,
+                                    targetId: targetId,
+                                    name: linkData.name || '',
+                                    linkColor: linkData.linkColor || '#666',
+                                    linkStyle: linkData.linkStyle || 'solid'
+                                });
+                            } else {
+                                console.warn(`Link skipped: Could not find nodes for "${linkData.source}" -> "${linkData.target}"`);
+                            }
+                        });
+                    }
+
+                    // Update the web
+                    drawNetwork();
+                    saveState();
+
+                    // Update UI
+                    if (jsonData.webName) {
+                        currentWebName = jsonData.webName;
+                        document.getElementById('web-name-display').textContent = currentWebName;
+                    }
+
+                    // Fit to screen
+                    if (typeof fitToScreen === 'function') {
+                        fitToScreen();
+                    }
+
+                    message_modal.message('Import Success',
+                        `Imported ${nodes.length} nodes and ${links.length} links successfully!`);
+                }
+
+                // Add event listener for Import button
+                $(document).ready(function() {
+                    $('#import-json-btn').on('click', function() {
+                        importWebFromJSON();
+                    });
+
+                    // Add keyboard shortcut Ctrl+Alt+I
+                    $(document).on('keydown', function(e) {
+                        if (e.ctrlKey && e.altKey && e.key === 'i') {
+                            e.preventDefault();
+                            importWebFromJSON();
+                        }
+                    });
+                });
+            </script>
+        </asp:Content>

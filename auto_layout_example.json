@@ -1,0 +1,134 @@
+{
+  "webName": "Auto-Layout Fraud Ring Example",
+  "layoutType": "hierarchical",
+  "nodes": [
+    {
+      "name": "John Smith",
+      "type": "key_person",
+      "info": "Primary organizer of fraud ring",
+      "color": "#28a745",
+      "size": 4
+    },
+    {
+      "name": "Sarah Johnson",
+      "type": "person",
+      "info": "Recruited claimants",
+      "color": "#28a745",
+      "size": 3
+    },
+    {
+      "name": "Mike Chen",
+      "type": "person",
+      "info": "Provided fake medical reports",
+      "color": "#28a745",
+      "size": 3
+    },
+    {
+      "name": "555-0123",
+      "type": "telephone",
+      "info": "Burner phone",
+      "color": "red",
+      "size": 3
+    },
+    {
+      "name": "ABC Insurance Co",
+      "type": "company",
+      "info": "Target insurance company",
+      "color": "#17a2b8",
+      "size": 3
+    },
+    {
+      "name": "Claim-001",
+      "type": "claim",
+      "info": "Fraudulent claim £15,000",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "Claim-002",
+      "type": "claim",
+      "info": "Fraudulent claim £22,000",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "BX64 ABC",
+      "type": "car",
+      "info": "Mercedes used in staged accidents",
+      "color": "#2a2534",
+      "size": 3
+    },
+    {
+      "name": "123 Fake St",
+      "type": "address",
+      "info": "Registered address",
+      "color": "#6f42c1",
+      "size": 3
+    }
+  ],
+  "links": [
+    {
+      "source": "John Smith",
+      "target": "Sarah Johnson",
+      "name": "Recruited",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "John Smith",
+      "target": "Mike Chen",
+      "name": "Business Partner",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "John Smith",
+      "target": "555-0123",
+      "name": "Used phone",
+      "linkColor": "#666",
+      "linkStyle": "dashed"
+    },
+    {
+      "source": "John Smith",
+      "target": "BX64 ABC",
+      "name": "Owns",
+      "linkColor": "#2196F3",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "John Smith",
+      "target": "123 Fake St",
+      "name": "Lives at",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Sarah Johnson",
+      "target": "Claim-001",
+      "name": "Filed claim",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Mike Chen",
+      "target": "Claim-002",
+      "name": "Medical report",
+      "linkColor": "#F44336",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Claim-001",
+      "target": "ABC Insurance Co",
+      "name": "Submitted to",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    },
+    {
+      "source": "Claim-002",
+      "target": "ABC Insurance Co",
+      "name": "Submitted to",
+      "linkColor": "#666",
+      "linkStyle": "solid"
+    }
+  ]
+}
