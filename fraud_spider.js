@@ -32,7 +32,7 @@ const NODE_TYPES = {
     address: { shape: 'image', color: '#6f42c1', defaultColor: '#6f42c1', defaultSize: 3, imagePath: 'static_pages/casualty/images/address.png' },
     company: { shape: 'image', color: '#829E8F', defaultColor: '#829E8F', defaultSize: 3, imagePath: 'static_pages/casualty/images/company.png' },
     policy: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/policy.png' },
-    car: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/car.png' },
+    car: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: '/images/car_both.png' },
     motorBike: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/motor_bike.png' },
     entity: { shape: 'entity', color: '#FFFFFF', defaultColor: '#FFFFFF', defaultSize: 4, borderColor: '#000000' }, // Changed from #FF6B35 to #000000
     borderBox: { shape: 'borderBox', color: 'transparent', defaultColor: 'transparent', defaultSize: 4 },
@@ -42,7 +42,7 @@ const NODE_TYPES = {
     suv: { shape: 'image', color: '#28a745', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/suv.png' },
     van: { shape: 'image', color: '#28a745', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/van.png' },
     lorry: { shape: 'image', color: '#28a745', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/lorry.png' },
-    moped: { shape: 'image', color: '#28a745', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/moped.png' },
+    moped: { shape: 'image', color: '#28a745', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'images/moped_both.png' },
     claim: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/claim.png' },
     car_amber: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/car_amber.png' },
     suv_amber: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/suv_amber.png' },
@@ -65,7 +65,7 @@ const NODE_TYPES = {
     car_red: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/car_red.png' },
     suv_red: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/suv_red.png' },
     moped_red: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/moped_red.png' },
-    operation: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'static_pages/casualty/images/operation.png' },
+    operation: { shape: 'image', color: '#2a2534', defaultColor: '#2a2534', defaultSize: 3, imagePath: 'images/operation.png' },
 };
 
 
@@ -2314,14 +2314,17 @@ function handleConnectingMode(event) {
         // Continue in multiple connect mode - don't reset
         return;
     }
-    
+    console.log(firstNodeToConnect);
     // Handle regular single connect mode (existing code)
     if (!firstNodeToConnect) {
         firstNodeToConnect = clickedNodeId;
         message_modal.message("Message", "First node selected. Now click the second node to connect.");
+        console.log("First node to connect:", firstNodeToConnect);
     } else if (firstNodeToConnect === clickedNodeId) {
         message_modal.message("Error", "Cannot connect a node to itself. Please select a different node.");
+        console.log("Attempted to connect node to itself.");
     } else {
+        console.log("Second node selected:", clickedNodeId);
         // Show modal to select link type (existing code)
         const linkTypes = [
             "Address",
@@ -2382,6 +2385,8 @@ function handleConnectingMode(event) {
                 customGroup.style.display = 'none';
             }
         };
+
+        console.log(dropdown);
 
         confirm_modal.message(
             'Add Link',
@@ -3289,7 +3294,7 @@ function clearWeb() {
             links = []
             drawNetwork()
             saveState()
-            GetAllWebNames()
+            // GetAllWebNames()
             document.getElementById('web-name-display').textContent = '';
             document.getElementById('save-btn').style.display = 'none';
             document.getElementById('save-as-new-btn').style.display = 'none';
@@ -3307,7 +3312,7 @@ function clearWeb2() {
             links = []
             drawNetwork()
             saveState()
-            GetAllWebNames()
+            // GetAllWebNames()
             // document.getElementById('web-name-display').textContent = '';
             document.getElementById('save-btn').style.display = 'none';
             document.getElementById('save-as-new-btn').style.display = 'none';
@@ -3612,7 +3617,7 @@ function GetAllWebNames() {
         }
     });
 }
-GetAllWebNames();
+// GetAllWebNames();
 
 
 function loadWebFromDatabase() {
